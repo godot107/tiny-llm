@@ -1,2 +1,10 @@
 -r requirements.txt
 pytest==9.1.1
+# lesson 8 (GPT-2 check) and the notebook
+huggingface_hub==2.2.0
+tiktoken==0.14.0
+transformers==5.20.1
+matplotlib==3.11.2
+nbformat==5.11.1
+nbconvert==7.17.2
+ipykernel==7.4.0

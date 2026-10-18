@@ -8,10 +8,11 @@
 | 4. The 2017 paper vs today | queued (GPU) | post-LN, sinusoidal positions, Noam schedule, tied weights: which switch matters? | `--norm --pos --schedule --no-tie` |
 | 5. TinyStories + BPE + sampling | queued (GPU) | coherent stories from ~4M params; temperature / top-k / top-p; KV-cache speedup | `generate.py` |
 | 6. Scaling | queued (GPU) | loss vs model size at a fixed token budget (0.9M / 4.2M / 12.2M) | `scripts/train_gpu.sh` |
-| 7. Honest evaluation | todo | perplexity per token is not comparable across tokenizers: convert to bits per character; held-out only; seeds | todo: `evaluate.py` |
-| 8. Optional | todo | (a) the paper's full encoder-decoder on Multi30k de→en, or (b) load GPT-2 small weights into this code and match HF's logits | todo |
+| 7. Honest evaluation | built + tested; scores queued (GPU) | per-token perplexity can't compare tokenizers, so every model is scored in bits per character on the whole held-out text, next to n-grams | `evaluate.py` |
+| 8. GPT-2 in our code | **done** | OpenAI's GPT-2 small weights loaded into this code: largest logit difference vs Hugging Face 6e-5, identical greedy text | `gpt2.py` |
+| 9. Optional | todo | the paper's full encoder-decoder on Multi30k de→en | todo |
 
-Then: an executed walkthrough notebook (`notebooks/`) and a blog draft, written for a general audience.
+Walkthrough: `notebooks/walkthrough.ipynb` (built by `notebooks/_build.py`, ~40 s on CPU) covers lessons 1, 2, 7, 8, the KV-cache and sampling; section 10 picks up the GPU runs when they exist. Blog draft: after the GPU runs.
 
 ## Decisions
 

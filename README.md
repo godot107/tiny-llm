@@ -17,15 +17,19 @@ with every piece written by hand and tested:
 Then it asks honest questions: does it beat a simple word-counting baseline? Which of the 2017 paper's
 choices still matter, and which did later models replace? How does quality grow with model size?
 
+**The proof it works:** OpenAI's real GPT-2 (124 million parameters) loads into this code unchanged and
+gives the same answers as the standard Hugging Face version, to within 0.00006 on scores up to 185.
+
+- Walkthrough with pictures, runs on a laptop CPU: [notebooks/walkthrough.ipynb](notebooks/walkthrough.ipynb)
 - Lessons, status and decisions: [docs/PLAN.md](docs/PLAN.md)
 
 ## Run
 
 ```bash
 python3 -m venv .venv && .venv/bin/pip install -r requirements-dev.txt && .venv/bin/pip install -e .
-.venv/bin/pytest -q                                                    # 20 checks
+.venv/bin/pytest -q                                                    # 23 checks (the GPT-2 one needs `python -m tinyllm.gpt2` once)
 .venv/bin/python -m tinyllm.train --name try --max-steps 200 --device cpu --d-model 64 --n-layers 2
 scripts/train_gpu.sh                                                   # all the real runs
 ```
 
-Status: scaffolded 2026-10-18; code built and tested, training waits for the GPU. MIT license.
+Status: code, GPT-2 check and walkthrough done 2026-10-18; the training runs (lessons 3-6) wait for the GPU. MIT license.

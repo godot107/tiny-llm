@@ -28,6 +28,7 @@ class Config:
     norm: str = "pre"
     pos: str = "rope"
     tie_weights: bool = True
+    gelu: str = "none"           # "tanh" = the approximation GPT-2 was trained with
 
     def to_dict(self):
         return asdict(self)
@@ -40,7 +41,7 @@ class Block(nn.Module):
         self.ln1, self.ln2 = nn.LayerNorm(cfg.d_model), nn.LayerNorm(cfg.d_model)
         self.attn = MultiHeadAttention(cfg.d_model, cfg.n_heads, cfg.dropout, rope=cfg.pos == "rope")
         # Position-wise feed-forward (paper, 3.3). The paper uses ReLU; GELU is the GPT default.
-        self.ff = nn.Sequential(nn.Linear(cfg.d_model, cfg.d_ff), nn.GELU(),
+        self.ff = nn.Sequential(nn.Linear(cfg.d_model, cfg.d_ff), nn.GELU(approximate=cfg.gelu),
                                 nn.Linear(cfg.d_ff, cfg.d_model), nn.Dropout(cfg.dropout))
 
     def forward(self, x, cache=None):

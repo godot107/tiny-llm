@@ -26,3 +26,9 @@ TS="--corpus tinystories --tokenizer bpe --vocab-size 4096 --max-chars 200000000
 $T --name l6-d128-L2 $TS --d-model 128 --n-layers 2 --n-heads 4 --max-steps 10000 --eval-every 1000
 $T --name l6-d256-L4 $TS --d-model 256 --n-layers 4 --n-heads 4 --max-steps 10000 --eval-every 1000
 $T --name l6-d384-L6 $TS --d-model 384 --n-layers 6 --n-heads 6 --max-steps 10000 --eval-every 1000
+
+# Lesson 7: everything on one ruler (bits per character, whole held-out text) + n-gram baselines
+$PY -m tinyllm.evaluate models/l3-char-modern models/l4-* --ngram 3 4 5 --device cuda
+$PY -m tinyllm.evaluate models/l6-* --ngram 2 3 --device cuda
+# Rebuild the walkthrough so section 10 shows these runs
+$PY notebooks/_build.py

@@ -1,4 +1,4 @@
 --extra-index-url https://download.pytorch.org/whl/cu130
 torch==2.14.1
 numpy==2.5.2
-safetensors==0.7.0
+safetensors==0.8.0

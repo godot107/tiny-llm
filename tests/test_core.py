@@ -134,3 +134,50 @@ def test_ngram_beats_uniform():
     ids = CharTokenizer.train(TEXT).encode(TEXT)
     V = len(set(ids))
     assert NGram(3, V).fit(ids).perplexity(ids) < NGram(1, V).fit(ids).perplexity(ids) < V
+
+
+# --- lesson 7: evaluation -----------------------------------------------------------------------
+def test_bpc_of_uniform_model_is_log2_vocab(tmp_path):
+    """An untrained model ~ uniform guessing: log2(V) bits per token = per char for a char tokenizer."""
+    from safetensors.torch import save_model
+    from tinyllm.evaluate import score_model
+
+    t = CharTokenizer.train(TEXT)
+    m = GPT(Config(vocab_size=t.vocab_size, block_size=16, d_model=32, n_layers=1, n_heads=4, d_ff=64,
+                   dropout=0.0))
+    torch.nn.init.zeros_(m.head.weight)                # all-zero logits: exactly uniform
+    save_model(m, str(tmp_path / "model.safetensors"))
+    (tmp_path / "config.json").write_text(__import__("json").dumps(m.cfg.to_dict()))
+    t.save(tmp_path / "tokenizer.json")
+    r = score_model(tmp_path, TEXT)
+    assert r["tokens"] == len(TEXT)                    # every character scored once
+    assert math.isclose(r["bpc"], math.log2(t.vocab_size), rel_tol=1e-4)
+
+
+def test_ngram_bpc_matches_token_ppl_for_chars():
+    from tinyllm.evaluate import score_ngram
+    t = CharTokenizer.train(TEXT)
+    r = score_ngram(1, t, TEXT, TEXT)
+    assert math.isclose(r["bpc"], math.log2(r["token_ppl"]), rel_tol=1e-3)
+
+
+# --- lesson 8: GPT-2 weights in our code --------------------------------------------------------
+GPT2_FILE = __import__("pathlib").Path(__file__).resolve().parents[1] / "data" / "gpt2" / "model.safetensors"
+
+
+@pytest.mark.skipif(not GPT2_FILE.exists(), reason="run `python -m tinyllm.gpt2` once to download GPT-2")
+def test_gpt2_matches_huggingface():
+    """Same weights into two implementations (ours, HF transformers): same logits, same greedy text."""
+    transformers = pytest.importorskip("transformers")
+    from safetensors.torch import load_file
+    from tinyllm.gpt2 import from_hf_state
+
+    sd = load_file(GPT2_FILE)
+    ours = from_hf_state(sd)
+    hf = transformers.GPT2LMHeadModel(transformers.GPT2Config()).eval()
+    hf.transformer.load_state_dict(sd, strict=False)
+    x = torch.tensor([[15496, 11, 314, 1101, 257, 3303, 2746, 11, 290, 3241, 318, 477, 345, 761]])
+    with torch.no_grad():
+        assert (ours(x)[0] - hf(x).logits).abs().max() < 1e-3
+    assert torch.equal(generate(ours, x, 15, temperature=0),
+                       hf.generate(x, max_new_tokens=15, do_sample=False, pad_token_id=50256))
