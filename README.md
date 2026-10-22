@@ -22,6 +22,7 @@ gives the same answers as the standard Hugging Face version, to within 0.00006 o
 
 - Walkthrough with pictures, runs on a laptop CPU: [notebooks/walkthrough.ipynb](notebooks/walkthrough.ipynb)
 - Lessons, status and decisions: [docs/PLAN.md](docs/PLAN.md)
+- Blog draft, the story in plain language: [blog.md](blog.md)
 
 ## Run
 

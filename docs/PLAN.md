@@ -12,7 +12,7 @@
 | 8. GPT-2 in our code | **done** | OpenAI's GPT-2 small weights loaded into this code: largest logit difference vs Hugging Face 6e-5, identical greedy text | `gpt2.py` |
 | 9. Optional | todo | the paper's full encoder-decoder on Multi30k de→en | todo |
 
-Walkthrough: `notebooks/walkthrough.ipynb` (built by `notebooks/_build.py`, ~40 s on CPU) covers lessons 1, 2, 7, 8, the KV-cache and sampling; section 10 shows the GPU runs (README "What we found"). Blog draft: next.
+Blog draft: [blog.md](../blog.md). Walkthrough: `notebooks/walkthrough.ipynb` (built by `notebooks/_build.py`, ~40 s on CPU) covers lessons 1, 2, 7, 8, the KV-cache and sampling; section 10 shows the GPU runs (README "What we found").
 
 ## Decisions
 
