@@ -81,6 +81,8 @@ def main(argv=None):
     p.add_argument("--device", default="auto", choices=["auto", "cpu", "cuda"])
     p.add_argument("--amp", action="store_true", help="fp16 autocast (GTX 1660 has no bf16)")
     p.add_argument("--seed", type=int, default=1337)
+    p.add_argument("--keep-best", action="store_true",
+                   help="save the weights from the eval step with the lowest val loss, not the last step")
     args = p.parse_args(argv)
 
     torch.manual_seed(args.seed)
@@ -101,12 +103,15 @@ def main(argv=None):
     scaler = torch.amp.GradScaler(enabled=args.amp and device == "cuda")
     g = torch.Generator().manual_seed(args.seed)
 
-    history, t0 = [], time.time()
+    history, t0, best = [], time.time(), None
     for step in range(args.max_steps + 1):
         if step % args.eval_every == 0 or step == args.max_steps:
             ev = evaluate(model, arrays, args, device, args.eval_iters)
             history.append({"step": step, **ev, "secs": round(time.time() - t0, 1)})
             print(f"step {step:6d}  train {ev['train']:.4f}  val {ev['val']:.4f}  ppl {math.exp(ev['val']):.2f}")
+            if args.keep_best and (best is None or ev["val"] < best["val"]):
+                best = {"step": step, "val": ev["val"],
+                        "state": {k: v.detach().to("cpu", copy=True) for k, v in model.state_dict().items()}}
         if step == args.max_steps:
             break
         for grp in opt.param_groups:
@@ -122,6 +127,9 @@ def main(argv=None):
         scaler.step(opt)
         scaler.update()
 
+    if best is not None:
+        model.load_state_dict(best["state"])
+        print(f"keeping step {best['step']} (val {best['val']:.4f})")
     out = ROOT / "models" / args.name
     out.mkdir(parents=True, exist_ok=True)
     save_model(model, str(out / "model.safetensors"))       # safetensors, not pickle
@@ -132,7 +140,8 @@ def main(argv=None):
     print("--- sample ---\n" + sample)
 
     rec = {"name": args.name, "args": vars(args), "params": model.n_params(), "device": device,
-           "final": history[-1], "history": history, "sample": sample}
+           "final": history[-1], "history": history, "sample": sample,
+           "kept_step": best["step"] if best else args.max_steps}
     (ROOT / "results").mkdir(exist_ok=True)
     with open(ROOT / "results" / "runs.jsonl", "a") as f:
         f.write(json.dumps(rec) + "\n")

@@ -53,29 +53,35 @@ the one ruler that works across tokenizers: it measures how surprised the model 
   that is the fixed budget: every model saw the same 164M tokens, and the largest was still improving
   when it stopped, so it is under-trained relative to its size.
 
-**Shakespeare, one character at a time (lessons 3-4): a lesson in overfitting.** The training text is
-only 1M characters, and 5,000 steps shows it to the model about 80 times. Every run reached its best
-validation score around step 1,500-2,500, then started memorising: training loss kept falling while
-held-out loss rose. The saved weights are from step 5,000, so:
+**Shakespeare, one character at a time (lessons 3-4): the paper's choices don't matter here, stopping
+on time does.** Seven versions of the same 3.2M-parameter model: today's recipe, the 2017 paper's, and
+today's with one of the paper's choices swapped back in. Each trained 3 times (different random seeds),
+keeping the weights from its best validation check.
 
-| Model (all 3.2M params) | Best held-out loss (step) | Held-out loss at the end | Bits per char at the end |
+| Recipe | Bits per char (mean of 3) | vs modern (95% range) | Best step |
 |---|---|---|---|
-| Modern recipe (pre-LN, RoPE, cosine, tied) | 1.500 (1,500) | 1.761 | 2.54 |
-| The 2017 paper's recipe | 1.491 (2,000) | 1.680 | 2.43 |
-| ...modern, but sinusoidal positions | **1.472** (2,500) | 1.507 | **2.18** |
-| ...modern, but learned positions | 1.496 (2,000) | 1.574 | 2.27 |
-| ...modern, but post-LN | 1.511 (2,000) | 1.627 | 2.35 |
-| ...modern, but untied weights | 1.485 (1,500) | 1.777 | 2.57 |
-| ...modern, but Noam schedule | 1.508 (1,500) | 1.848 | 2.68 |
-| 4-gram counting baseline | | | 2.57 |
+| ...modern, but sinusoidal positions (paper's) | 2.139 | -0.024 (-0.061 to +0.014) | 2,500-3,000 |
+| The 2017 paper's recipe | 2.141 | -0.022 (-0.073 to +0.029) | 1,500-2,000 |
+| ...modern, but untied input/output weights | 2.157 | -0.005 (-0.048 to +0.038) | 1,500 |
+| ...modern, but learned positions | 2.161 | -0.002 (-0.017 to +0.014) | 2,000-2,500 |
+| **Modern recipe** (pre-LN, RoPE, cosine, tied) | 2.162 | | 1,500 |
+| ...modern, but post-LN (paper's) | 2.166 | +0.004 (-0.049 to +0.056) | 2,000 |
+| ...modern, but Noam schedule (paper's) | 2.181 | +0.018 (-0.039 to +0.075) | 1,000-1,500 |
+| 4-gram counting baseline | 2.574 | | |
 
-- At their best, all seven are within 0.04 of each other: one seed each, so **no recipe clearly wins**.
-  At its best the modern model would score roughly 2.2 bits per character, well under the 4-gram's 2.57.
-- The end-of-run column mostly measures **how fast each one memorises**. The modern model, kept
-  training too long, ends up no better than the 4-gram. Untied weights (more free parameters) and
-  the Noam schedule (higher learning rate late in training) memorise fastest.
-- Fix, not yet run: keep the weights from the best validation step (or stop near step 2,000), then
-  compare recipes over several seeds.
+- **Every transformer beats counting clearly**: about 2.16 vs 2.57 bits per character, 16% fewer.
+- **No recipe measurably beats another.** All seven sit within 0.04 bits, and every comparison's 95%
+  range includes zero. The modern choices (pre-LN, RoPE, cosine schedule) were adopted for stability
+  and for much bigger models trained much longer; at 3M parameters and 1M characters they make no
+  detectable difference.
+- **What does matter is when you stop.** The training text is only 1M characters and 5,000 steps shows
+  it to the model about 80 times. Every run hit its best score at step 1,000-3,000, then memorised:
+  training loss kept falling while held-out loss rose. In a first run that saved the step-5,000 weights
+  instead, the modern recipe scored 2.54, no better than the 4-gram, and the recipes spread from 2.18 to
+  2.68: that spread measured how fast each one memorises (Noam and untied weights fastest, sinusoidal
+  positions slowest), not how good it is.
+- Caveat: the best step is picked on a sample of the same held-out text that is then scored, which
+  flatters every model a little (equally, so comparisons stand). Three seeds detect gaps of about
+  0.05 bits, not smaller.
 
-Status: all lessons built; GPU runs done 2026-10-22 (lessons 3-6 above). Shakespeare comparison to be
-re-run with best-step weights. MIT license.
+Status: all lessons built and run (GPU, 2026-10-21/22). MIT license.
