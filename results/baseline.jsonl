@@ -1,0 +1,8 @@
+{"corpus": "shakespeare", "tokenizer": "char", "n": 1, "val_ppl": 28.427}
+{"corpus": "shakespeare", "tokenizer": "char", "n": 2, "val_ppl": 11.987}
+{"corpus": "shakespeare", "tokenizer": "char", "n": 3, "val_ppl": 7.735}
+{"corpus": "shakespeare", "tokenizer": "char", "n": 4, "val_ppl": 5.954}
+{"corpus": "shakespeare", "tokenizer": "char", "n": 5, "val_ppl": 5.978}
+{"corpus": "tinystories", "tokenizer": "bpe", "n": 1, "val_ppl": 413.146}
+{"corpus": "tinystories", "tokenizer": "bpe", "n": 2, "val_ppl": 37.158}
+{"corpus": "tinystories", "tokenizer": "bpe", "n": 3, "val_ppl": 28.527}

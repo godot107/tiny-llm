@@ -67,6 +67,8 @@ def main(argv=None):
     p.add_argument("--pos", default="rope", choices=["sinusoidal", "learned", "rope"])
     p.add_argument("--no-tie", action="store_true")
     p.add_argument("--batch-size", type=int, default=64)
+    p.add_argument("--grad-accum", type=int, default=1,
+                   help="split each batch into this many pieces (same maths, less GPU memory)")
     p.add_argument("--max-steps", type=int, default=5000)
     p.add_argument("--schedule", default="cosine", choices=["cosine", "noam"])
     p.add_argument("--lr", type=float, default=1e-3)
@@ -110,10 +112,11 @@ def main(argv=None):
         for grp in opt.param_groups:
             grp["lr"] = lr_at(step, args)
         x, y = get_batch(arrays["train"], args.batch_size, args.block_size, device, g)
-        with torch.autocast(device_type=device, dtype=torch.float16, enabled=args.amp and device == "cuda"):
-            _, loss = model(x, y)
         opt.zero_grad(set_to_none=True)
-        scaler.scale(loss).backward()
+        for xc, yc in zip(x.chunk(args.grad_accum), y.chunk(args.grad_accum)):
+            with torch.autocast(device_type=device, dtype=torch.float16, enabled=args.amp and device == "cuda"):
+                _, loss = model(xc, yc)
+            scaler.scale(loss / args.grad_accum).backward()
         scaler.unscale_(opt)
         torch.nn.utils.clip_grad_norm_(model.parameters(), args.grad_clip)
         scaler.step(opt)

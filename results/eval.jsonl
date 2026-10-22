@@ -1,0 +1,15 @@
+{"corpus": "shakespeare", "model": "l3-char-modern", "params": 3176192, "tokens": 111540, "chars": 111540, "chars_per_token": 1.0, "token_ppl": 5.824, "bpc": 2.5421}
+{"corpus": "shakespeare", "model": "l4-learned", "params": 3241728, "tokens": 111540, "chars": 111540, "chars_per_token": 1.0, "token_ppl": 4.831, "bpc": 2.2722}
+{"corpus": "shakespeare", "model": "l4-noam", "params": 3176192, "tokens": 111540, "chars": 111540, "chars_per_token": 1.0, "token_ppl": 6.387, "bpc": 2.6752}
+{"corpus": "shakespeare", "model": "l4-paper", "params": 3175680, "tokens": 111540, "chars": 111540, "chars_per_token": 1.0, "token_ppl": 5.387, "bpc": 2.4295}
+{"corpus": "shakespeare", "model": "l4-postln", "params": 3175680, "tokens": 111540, "chars": 111540, "chars_per_token": 1.0, "token_ppl": 5.106, "bpc": 2.3523}
+{"corpus": "shakespeare", "model": "l4-sinusoid", "params": 3176192, "tokens": 111540, "chars": 111540, "chars_per_token": 1.0, "token_ppl": 4.517, "bpc": 2.1755}
+{"corpus": "shakespeare", "model": "l4-untied", "params": 3192832, "tokens": 111540, "chars": 111540, "chars_per_token": 1.0, "token_ppl": 5.935, "bpc": 2.5694}
+{"corpus": "shakespeare", "model": "3-gram", "params": null, "tokens": 111540, "chars": 111540, "chars_per_token": 1.0, "token_ppl": 7.735, "bpc": 2.9515}
+{"corpus": "shakespeare", "model": "4-gram", "params": null, "tokens": 111540, "chars": 111540, "chars_per_token": 1.0, "token_ppl": 5.954, "bpc": 2.5738}
+{"corpus": "shakespeare", "model": "5-gram", "params": null, "tokens": 111540, "chars": 111540, "chars_per_token": 1.0, "token_ppl": 5.978, "bpc": 2.5798}
+{"corpus": "tinystories", "model": "l6-d128-L2", "params": 921088, "tokens": 4925417, "chars": 19432979, "chars_per_token": 3.945, "token_ppl": 9.183, "bpc": 0.8108}
+{"corpus": "tinystories", "model": "l6-d256-L4", "params": 4208128, "tokens": 4925417, "chars": 19432979, "chars_per_token": 3.945, "token_ppl": 5.903, "bpc": 0.6492}
+{"corpus": "tinystories", "model": "l6-d384-L6", "params": 12220416, "tokens": 4925417, "chars": 19432979, "chars_per_token": 3.945, "token_ppl": 4.97, "bpc": 0.5863}
+{"corpus": "tinystories", "model": "2-gram", "params": null, "tokens": 4925417, "chars": 19432979, "chars_per_token": 3.945, "token_ppl": 37.158, "bpc": 1.3219}
+{"corpus": "tinystories", "model": "3-gram", "params": null, "tokens": 4925417, "chars": 19432979, "chars_per_token": 3.945, "token_ppl": 28.527, "bpc": 1.2253}

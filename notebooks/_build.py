@@ -312,20 +312,61 @@ md("""
 
 Lessons 3-6 (the first real model, the 2017-paper-vs-today comparison, TinyStories, and scaling) run
 from `scripts/train_gpu.sh`. This section reads whatever runs exist in `results/`.
+
+The two corpora get separate charts: Shakespeare is scored per character and TinyStories per BPE token
+(about 4 characters), so their losses are in different units. The bits-per-character table below is
+the one ruler that covers both.
 """)
 code("""
 import json
 from pathlib import Path
 runs_path = Path("../results/runs.jsonl")
-runs = [json.loads(l) for l in open(runs_path)] if runs_path.exists() else []
+runs = {}
+for l in (open(runs_path) if runs_path.exists() else []):
+    r = json.loads(l); runs[r["name"]] = r          # latest run of each name
 if not runs:
-    print("No GPU runs yet: they wait for the GPU reboot (scripts/train_gpu.sh). Re-run notebooks/_build.py afterwards.")
+    print("No GPU runs yet (scripts/train_gpu.sh). Re-run notebooks/_build.py afterwards.")
 else:
-    fig, ax = plt.subplots(figsize=(8, 3.4))
-    for r in runs:
-        h = r["history"]; ax.plot([e["step"] for e in h], [e["val"] for e in h], label=r["name"])
-        print(f"{r['name']:16s} {r['params'] / 1e6:5.2f}M params  val loss {r['final']['val']:.3f}  ({r['final']['secs']:.0f}s)")
-    ax.set_xlabel("step"); ax.set_ylabel("validation loss"); ax.legend(fontsize=7, ncol=2)
+    fig, axes = plt.subplots(1, 2, figsize=(11, 3.6))
+    for ax, corpus, title in [(axes[0], "shakespeare", "Shakespeare, char-level (5k steps)"),
+                              (axes[1], "tinystories", "TinyStories, BPE (10k steps)")]:
+        for r in runs.values():
+            if r["args"]["corpus"] != corpus:
+                continue
+            h = r["history"]; ax.plot([e["step"] for e in h], [e["val"] for e in h], label=r["name"])
+        ax.set_title(title, fontsize=10); ax.set_xlabel("step"); ax.set_ylabel("validation loss")
+        ax.legend(fontsize=7, ncol=2, frameon=False)
+    axes[0].set_ylim(1.4, 2.2); axes[1].set_ylim(1.5, 3.0)
+    for r in runs.values():
+        h = r["history"]; b = min(h, key=lambda e: e["val"])
+        print(f"{r['name']:16s} {r['params'] / 1e6:5.2f}M  best val {b['val']:.3f} at step {b['step']:5d}"
+              f"  final val {h[-1]['val']:.3f}")
+""")
+md("""
+**Shakespeare overfits.** The training text is only about 1M characters and 5,000 steps shows it to the
+model about 80 times. Every curve bottoms out around step 1,500-2,500 and then climbs: the model is
+memorising the training text. At their lowest points the seven recipes are within 0.04 of each other
+(one seed each, so no clear winner); at step 5,000 they differ mainly in how fast they memorise.
+
+**TinyStories doesn't.** With 50M training tokens, all three sizes are still improving at the end, and
+bigger is better.
+""")
+code("""
+eval_path = Path("../results/eval.jsonl")
+if eval_path.exists():
+    ev = {}
+    for l in open(eval_path):
+        e = json.loads(l); ev[(e["corpus"], e["model"])] = e          # latest score of each model
+    print(f"{'corpus':12s} {'model':16s} {'params':>8s} {'bits/char':>9s}")
+    for e in sorted(ev.values(), key=lambda e: (e["corpus"], e["bpc"])):
+        size = f"{e['params'] / 1e6:.2f}M" if e["params"] else "n-gram"
+        print(f"{e['corpus']:12s} {e['model']:16s} {size:>8s} {e['bpc']:9.3f}")
+""")
+md("""
+Bits per character on the whole held-out text, weights from the **last** step. On TinyStories every
+transformer beats the n-grams by a wide margin. On Shakespeare the modern recipe, kept training too
+long, falls to the 4-gram's level; at its best step it would have scored about 2.2 bits per character.
+The fix is to keep the best-step weights before comparing recipes.
 """)
 
 md("""
