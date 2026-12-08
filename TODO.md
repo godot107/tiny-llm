@@ -10,3 +10,9 @@
   other apps hold ~2 GB of the GPU (two OOMs: 2026-10-21 19:50 and 22:00).
 - [x] Char runs overfit: best val around step 2,000 (1.49), val 1.68 at step 5,000, and the step-5,000 weights
   are what gets saved. Keep the best-val weights (or report best val alongside final) before comparing ablations.
+
+## 2026-12-08 (RTX 5060 Ti 16 GB)
+
+- [ ] Lesson 6b: `scripts/scale_up_gpu.sh` adds l6-d512-L8 (~25M) and l6-d768-L12 (88M) at the same 164M-token
+  budget (queued in night-queue). Chinchilla's ~20 tokens/param puts the optimum near 8M, so expect shrinking gains.
+  Then add both rows to the README scaling table + figure (scripts/blog_figures.py).
