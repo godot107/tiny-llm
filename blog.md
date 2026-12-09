@@ -100,7 +100,7 @@ overfit fastest. Same data, opposite conclusion, from one detail of how the run 
 For the last experiment I switched to **TinyStories**, a collection of simple children's stories written
 by a larger AI for exactly this kind of research, and to word-pieces instead of single letters (a
 vocabulary of 4,096 common chunks like "the", "ing" and " once"). There's far more text here (about 50
-million word-pieces), so memorising isn't a problem. I trained three sizes on the same amount of text:
+million word-pieces), so memorising isn't a problem. I trained five sizes on the same amount of text:
 
 ![Bits per character vs model size](docs/figures/scaling.png)
 
@@ -110,12 +110,19 @@ million word-pieces), so memorising isn't a problem. I trained three sizes on th
 | 3-gram counting | | 1.23 | seconds |
 | Transformer, 2 layers | 0.9M | 0.81 | 43 min |
 | Transformer, 4 layers | 4.2M | 0.65 | 2.6 h |
-| Transformer, 6 layers | 12.2M | **0.59** | 7.5 h |
+| Transformer, 6 layers | 12.2M | 0.59 | 7.5 h |
+| Transformer, 8 layers | 27.3M | 0.56 | ~25 min* |
+| Transformer, 12 layers | 88.2M | **0.53** | ~1.5 h* |
 
 Even the smallest transformer leaves counting far behind. Bigger is better, but each step up costs 3-4
 times the parameters for a smaller gain (0.16 bits, then 0.06). Part of that is the fixed budget: every
-size saw the same text, and the largest was still improving when it stopped. That matches the "scaling
+size saw the same text, and the 12M model was still improving when it stopped. That matches the "scaling
 laws" big labs use: a bigger model needs proportionally more data, or it's wasted.
+
+When a faster graphics card arrived I added two bigger models on the same text. They confirm it: seven
+times the parameters of the 12-million model buys only 0.06 bits. A common rule of thumb is about 20
+word-pieces of training text per parameter; these models saw fewer than 2. (*Those two trained on the
+newer card with mixed precision, so their times aren't comparable to the rows above.)
 
 Here's the 12-million-parameter model, given only a blank line:
 
@@ -135,7 +142,7 @@ sentences like "He had eaten the lion!". But this is twelve million numbers, tra
 - **"Faster" half-precision was three times slower.** Modern GPUs speed up training by doing maths in
   16-bit numbers instead of 32. My card has no special hardware for that, so turning it on cut speed to a
   third (0.78 versus 0.27 seconds per step). Measure; don't assume.
-- **The card is shared.** The largest model crashed twice, out of GPU memory: once at the start, and
+- **The card is shared.** The 12M model crashed twice, out of GPU memory: once at the start, and
   once an hour and a half in, when another program woke up and grabbed a gigabyte. The cause wasn't the model: a
   voice-dictation app and two copies of a document-search tool were holding between a third and half of
   the card's 6 GB. The fix was *gradient accumulation*: process each batch in four smaller pieces and add
@@ -161,7 +168,7 @@ sentences like "He had eaten the lion!". But this is twelve million numbers, tra
 These are small models on small data. The Shakespeare comparison can detect differences of about 0.05 bits
 per character, not smaller. Choosing the best snapshot with the same held-out text that is then scored
 flatters every model slightly, though equally, so the comparison stands. The scaling experiment has
-three sizes and one run each. None of this says anything about chat, reasoning or facts: these models
+five sizes and one run each. None of this says anything about chat, reasoning or facts: these models
 only continue text.
 
 *Built in PyTorch. Every model, score and figure in this post is reproducible from the repository:

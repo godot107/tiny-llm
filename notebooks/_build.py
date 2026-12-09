@@ -350,7 +350,7 @@ model about 80 times. Every curve bottoms out around step 1,500-2,500 and then c
 memorising the training text. These first runs saved the step-5,000 weights, so their scores mostly
 measure how fast each recipe memorises. The re-run below keeps each run's best-step weights instead.
 
-**TinyStories doesn't.** With 50M training tokens, all three sizes are still improving at the end, and
+**TinyStories doesn't.** With 50M training tokens, all five sizes are still improving at the end, and
 bigger is better.
 """)
 code("""
