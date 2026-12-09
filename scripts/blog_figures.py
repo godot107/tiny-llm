@@ -65,7 +65,8 @@ fig.tight_layout(); fig.savefig(OUT / "recipes.png", dpi=150); plt.close(fig)
 
 # 3. Scaling on TinyStories: bits per character vs model size
 sizes = [("l6-d128-L2", runs["l6-d128-L2"]["params"]), ("l6-d256-L4", runs["l6-d256-L4"]["params"]),
-         ("l6-d384-L6", runs["l6-d384-L6"]["params"])]
+         ("l6-d384-L6", runs["l6-d384-L6"]["params"]),
+         ("l6-d512-L8", runs["l6-d512-L8"]["params"]), ("l6-d768-L12", runs["l6-d768-L12"]["params"])]
 x = [p / 1e6 for _, p in sizes]; y = [ev[("tinystories", n)] for n, _ in sizes]
 fig, ax = plt.subplots(figsize=(7, 3.6))
 ax.plot(x, y, color=BLUE, lw=2, marker="o", markersize=8, markeredgecolor="white", markeredgewidth=1.5)
@@ -73,7 +74,7 @@ for xi, yi in zip(x, y):
     ax.annotate(f"{yi:.2f}", (xi, yi), xytext=(0, 9), textcoords="offset points", ha="center", color=INK)
 for n, lab in (("3-gram", "3-gram counting: 1.23"), ("2-gram", "2-gram counting: 1.32")):
     ax.axhline(ev[("tinystories", n)], color=ORANGE if n == "3-gram" else GRAY, lw=1.5, ls="--")
-    ax.text(13, ev[("tinystories", n)] + 0.02, lab, color=INK, ha="right")
+    ax.text(90, ev[("tinystories", n)] + 0.02, lab, color=INK, ha="right")
 ax.set_xscale("log"); ax.set_xticks(x, [f"{v:.1f}M" for v in x]); ax.minorticks_off()
 ax.set_ylim(0.4, 1.45); ax.set_xlabel("model size (parameters, log scale)")
 ax.set_ylabel("bits per character")

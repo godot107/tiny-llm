@@ -35,3 +35,5 @@
 {"corpus": "shakespeare", "model": "sh-untied-s2", "params": 3192832, "tokens": 111540, "chars": 111540, "chars_per_token": 1.0, "token_ppl": 4.484, "bpc": 2.1649}
 {"corpus": "shakespeare", "model": "sh-untied-s3", "params": 3192832, "tokens": 111540, "chars": 111540, "chars_per_token": 1.0, "token_ppl": 4.435, "bpc": 2.1488}
 {"corpus": "shakespeare", "model": "4-gram", "params": null, "tokens": 111540, "chars": 111540, "chars_per_token": 1.0, "token_ppl": 5.954, "bpc": 2.5738}
+{"corpus": "tinystories", "model": "l6-d512-L8", "params": 27317248, "tokens": 4925417, "chars": 19432979, "chars_per_token": 3.945, "token_ppl": 4.576, "bpc": 0.5561}
+{"corpus": "tinystories", "model": "l6-d768-L12", "params": 88201728, "tokens": 4925417, "chars": 19432979, "chars_per_token": 3.945, "token_ppl": 4.258, "bpc": 0.5298}

@@ -13,6 +13,6 @@
 
 ## 2026-12-08 (RTX 5060 Ti 16 GB)
 
-- [ ] Lesson 6b: `scripts/scale_up_gpu.sh` adds l6-d512-L8 (~25M) and l6-d768-L12 (88M) at the same 164M-token
+- [x] Lesson 6b (DONE 2026-12-08: 27.3M 0.556 bpc, 88.2M 0.530; README + figure updated; blog.md table not yet): `scripts/scale_up_gpu.sh` adds l6-d512-L8 (~25M) and l6-d768-L12 (88M) at the same 164M-token
   budget (queued in night-queue). Chinchilla's ~20 tokens/param puts the optimum near 8M, so expect shrinking gains.
   Then add both rows to the README scaling table + figure (scripts/blog_figures.py).

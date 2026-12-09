@@ -46,13 +46,19 @@ the one ruler that works across tokenizers: it measures how surprised the model 
 | Three-word counting (3-gram) | | 1.23 | seconds |
 | Transformer, 2 layers | 0.9M | 0.81 | 43 min |
 | Transformer, 4 layers | 4.2M | 0.65 | 2.6 h |
-| Transformer, 6 layers | 12.2M | **0.59** | 7.5 h |
+| Transformer, 6 layers | 12.2M | 0.59 | 7.5 h |
+| Transformer, 8 layers (2026-12-08) | 27.3M | 0.56 | ~25 min* |
+| Transformer, 12 layers (2026-12-08) | 88.2M | **0.53** | ~1.5 h* |
 
 - Even the smallest transformer beats counting by a wide margin, and the 12M model writes stories
   that hang together ("Lily ran to her neighbor's house and knocked on her door...").
 - Each step up costs about 3-4x more parameters for a smaller gain (-0.16, then -0.06 bits). Part of
   that is the fixed budget: every model saw the same 164M tokens, and the largest was still improving
   when it stopped, so it is under-trained relative to its size.
+- Two bigger models later (same 164M tokens) keep the pattern: 7x the parameters of the 12M model buys
+  only 0.06 bits more (0.59 → 0.53). At ~20 tokens per parameter the budget suits a ~8M model, so the
+  88M one sees under 2 tokens per parameter: the extra size is mostly wasted without more data.
+  *Trained on the newer RTX 5060 Ti with mixed precision, so times aren't comparable to the rows above.
 
 **Shakespeare, one character at a time (lessons 3-4): the paper's choices don't matter here, stopping
 on time does.** Seven versions of the same 3.2M-parameter model: today's recipe, the 2017 paper's, and
